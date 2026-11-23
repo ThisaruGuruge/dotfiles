@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `init.sh` installs Python 3.14 through pyenv, sets it as the global version and rehashes, so `~/.pyenv/shims` exists and `python`/`pip` resolve. Before, it installed the pyenv formula and stopped, leaving the shims directory missing
+
 - `init.sh` adds Homebrew's `lib/docker/cli-plugins` to `cliPluginsExtraDirs` in `~/.docker/config.json` (merged with `jq`, as `brew info docker-compose` advises), so `docker compose` works alongside Colima
 
 - `tmux-project-list`, shared project discovery for the sessionizer: a project is any directory under `$PROJECTS_DIR` (default `~/projects`) that holds a `.git` entry (directory or worktree file), at any depth up to 6, outermost repo only. Nothing inside a project is listed (`src/`, `docs/`, submodules, nested repos, `.claude/worktrees`), and no folder names are hard-coded, so `work/ballerina/*`, `work/acme/*` and any later nesting just appear. `tmux-project-list groups` lists the folders that hold projects
@@ -16,6 +18,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `prefix + f` can create projects: `Ctrl-n` (or the **+ New project…** entry) picks a group (an existing folder, or **+ New group…**), then takes a name (creates the folder and runs `git init`) or a git URL / alias such as `myorg:repo` (clones into the group)
 
 ### Changed
+
+- `zsh/.zshrc.d/06-environment.zsh` adds `~/.pyenv/shims` to `PATH` only when that directory exists, and `test-zsh-config` covers both cases
 
 - `prefix + f` asks for the session name after the directory, defaulting to the shortest free path tail (`api`, `acme/api`, `work/acme/api`, then `-2`); `Enter` accepts it, and a project that already has a session is switched to without asking. `~` starts a session in `$HOME`, and `Esc` cancels instead of falling back to `$HOME`
 

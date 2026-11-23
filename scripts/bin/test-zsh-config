@@ -686,6 +686,18 @@ sc_check "atuin: global filter, invert, full style, tabs; failed commands not su
 sc_check "fzf Ctrl-T / Alt-C previews configured" "FZF_CTRL_T_OPTS / FZF_ALT_C_OPTS missing" \
     bash -c 'grep -q "^export FZF_CTRL_T_OPTS" "$1" && grep -q "^export FZF_ALT_C_OPTS" "$1" && ! grep -q "^export FZF_DEFAULT_OPTS" "$1"' _ "$sc_repo/zsh/.zshrc.d/05-shell-integrations.zsh"
 
+# --- pyenv shims go on PATH only when the directory exists ---------------------
+local sc_py="$sc_tmp/pyhome"
+mkdir -p "$sc_py/bin"
+print '#!/bin/sh' >"$sc_py/bin/pyenv"
+chmod +x "$sc_py/bin/pyenv"
+# Run only the pyenv block of 06-environment.zsh (the rest needs a full HOME)
+sc_pypath() { env -i HOME="$sc_py" PATH="$sc_py/bin:/usr/bin:/bin" zsh -f -c 'eval "$(sed -n "/^export PYENV_ROOT/,/^fi\$/p" "$1")"; print -rl -- $path' _ "$sc_repo/zsh/.zshrc.d/06-environment.zsh" 2>/dev/null; }
+sc_check "pyenv: shims not on PATH while ~/.pyenv/shims is missing" "dangling PATH entry"     bash -c '! grep -qx "$1" <<<"$2"' _ "$sc_py/.pyenv/shims" "$(sc_pypath)"
+mkdir -p "$sc_py/.pyenv/shims"
+sc_check "pyenv: shims first on PATH once ~/.pyenv/shims exists" "shims missing from PATH"     bash -c '[ "$(head -n 1 <<<"$2")" = "$1" ]' _ "$sc_py/.pyenv/shims" "$(sc_pypath)"
+unfunction sc_pypath 2>/dev/null
+
 rm -rf "$sc_tmp"
 unfunction sc_check 2>/dev/null
 

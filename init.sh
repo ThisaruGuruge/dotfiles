@@ -365,10 +365,11 @@ install_core_dependencies() {
     fi
 }
 
-# Install development tools
-install_dev_tools() {
-    log_step "Installing Development Tools (Optional)"
-
+# Install pyenv and a default Python. The shell config puts ~/.pyenv/shims on
+# PATH only when that directory exists, and pyenv creates it with the first
+# install, so pyenv without a Python leaves python/pip off PATH.
+PYTHON_VERSION="3.14"
+install_pyenv() {
     if brew_formula_installed pyenv; then
         log_success "pyenv already installed"
     elif confirm "Install pyenv? (Python version manager)"; then
@@ -377,10 +378,35 @@ install_dev_tools() {
             log_success "pyenv installed"
         else
             log_warning "Failed to install pyenv"
+            return 0
         fi
     else
         log_info "Skipped pyenv"
+        return 0
     fi
+
+    export PYENV_ROOT="${PYENV_ROOT:-$HOME/.pyenv}"
+    if pyenv versions --bare 2>/dev/null | grep -q "^$PYTHON_VERSION\\."; then
+        log_success "Python $PYTHON_VERSION already installed via pyenv"
+    elif confirm "Install Python $PYTHON_VERSION via pyenv and make it the global default?"; then
+        log_info "Installing Python $PYTHON_VERSION (compiles from source; this takes a few minutes)..."
+        if pyenv install --skip-existing "$PYTHON_VERSION"; then
+            pyenv global "$(pyenv versions --bare | grep "^$PYTHON_VERSION\\." | sort -V | tail -n 1)"
+            pyenv rehash
+            log_success "Python $PYTHON_VERSION installed (open a new shell to pick up ~/.pyenv/shims)"
+        else
+            log_warning "Failed to install Python (run: pyenv install $PYTHON_VERSION && pyenv global $PYTHON_VERSION)"
+        fi
+    else
+        log_info "Skipped Python"
+    fi
+}
+
+# Install development tools
+install_dev_tools() {
+    log_step "Installing Development Tools (Optional)"
+
+    install_pyenv
 
     # Install SDKMAN
     install_sdkman
@@ -791,13 +817,13 @@ setup_docker_compose_plugin() {
         return 0
     fi
     mkdir -p "$HOME/.docker"
-    [ -s "$cfg" ] || echo '{}' > "$cfg"
+    [ -s "$cfg" ] || echo '{}' >"$cfg"
     if jq -e --arg d "$dir" '(.cliPluginsExtraDirs // []) | index($d)' "$cfg" >/dev/null 2>&1; then
         log_success "Docker already finds Homebrew CLI plugins"
         return 0
     fi
     tmp="$(mktemp)"
-    if jq --arg d "$dir" '.cliPluginsExtraDirs = ((.cliPluginsExtraDirs // []) + [$d])' "$cfg" > "$tmp"; then
+    if jq --arg d "$dir" '.cliPluginsExtraDirs = ((.cliPluginsExtraDirs // []) + [$d])' "$cfg" >"$tmp"; then
         mv "$tmp" "$cfg"
         log_success "Added $dir to cliPluginsExtraDirs in $cfg"
     else
@@ -1629,7 +1655,7 @@ main() {
     backup_existing_files
     # A package left unlinked is reported (and fails the test below), not fatal
     bestow_packages || log_warning "Some dotfiles are not linked - see above"
-    install_tpm     # Needs ~/.tmux.conf from bestow_packages
+    install_tpm # Needs ~/.tmux.conf from bestow_packages
     setup_git_config
     setup_docker_compose_plugin
     check_git_signing

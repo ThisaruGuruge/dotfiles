@@ -40,8 +40,10 @@ export HOMEBREW_AUTO_UPDATE_SECS=86400
 # Initialize pyenv (lightweight - skip rehash and bash subprocess on startup)
 export PYENV_ROOT="$HOME/.pyenv"
 [[ -d $PYENV_ROOT/bin ]] && export PATH="$PYENV_ROOT/bin:$PATH"
+# The shims directory only exists once a Python is installed (run init.sh, or
+# `pyenv install <ver>`); a PATH entry for a missing directory does nothing.
 if (( $+commands[pyenv] )); then
-    export PATH="$HOME/.pyenv/shims:${PATH}"
+    [[ -d $PYENV_ROOT/shims ]] && export PATH="$PYENV_ROOT/shims:${PATH}"
     export PYENV_SHELL=zsh
     pyenv() {
         local command="${1:-}"
