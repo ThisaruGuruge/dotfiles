@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `/my-review` Claude skill: reviews a pull request and drafts comments in a casual voice, follows up on an earlier review, or self-reviews the local branch, with extra rules for Ballerina library repos. It writes nothing to GitHub without approval. Shared with the enterprise account through a manual link (see the README)
+
 - `init.sh` installs Python 3.14 through pyenv, sets it as the global version and rehashes, so `~/.pyenv/shims` exists and `python`/`pip` resolve. Before, it installed the pyenv formula and stopped, leaving the shims directory missing
 
 - `init.sh` adds Homebrew's `lib/docker/cli-plugins` to `cliPluginsExtraDirs` in `~/.docker/config.json` (merged with `jq`, as `brew info docker-compose` advises), so `docker compose` works alongside Colima
