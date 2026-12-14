@@ -169,13 +169,14 @@ return {
       -- registry has been downloaded, which aborts this whole config.
       local jdtls_path = vim.fn.expand("$MASON/packages/jdtls")
       local jdtls_launcher = vim.fn.glob(jdtls_path .. "/plugins/org.eclipse.equinox.launcher_*.jar")
-      local jdtls_config = vim.fn.glob(jdtls_path .. "/config_mac")
+      -- config_mac is the Intel build; Apple Silicon has its own directory
+      local jdtls_config = jdtls_path .. (vim.uv.os_uname().machine == "arm64" and "/config_mac_arm" or "/config_mac")
 
       vim.lsp.config("jdtls", {
         capabilities = capabilities,
         cmd = {
           "java",
-          "-Declipse.application=org.eclipse.jdt.ls.core.id1.JavaLanguageServerImpl",
+          "-Declipse.application=org.eclipse.jdt.ls.core.id1",
           "-Dosgi.bundles.defaultStartLevel=4",
           "-Declipse.product=org.eclipse.jdt.ls.core.product",
           "-Dlog.protocol=true",
