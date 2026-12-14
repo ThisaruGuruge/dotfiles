@@ -246,6 +246,22 @@ Dedicated keybindings that jump only between spell/grammar diagnostics, skipping
 
 ---
 
+## Multiple Cursors
+
+| Key          | Mode     | Action                                      |
+| :----------- | :------- | :------------------------------------------ |
+| `Q`          | `n`      | Add or remove a cursor (macro replay: `@@`) |
+| `Q`          | `v`      | Cursor on each selected line                |
+| `zq{motion}` | `n`, `v` | Cursor at each match (`zq*` for the word)   |
+| `q=`         | `n`      | Follow mode: motions move every cursor      |
+| `]C` / `[C`  | `n`      | Next / previous cursor (`]CQ` removes one)  |
+| `gQ`         | `n`      | Restore the last cursors                    |
+| `<Esc>`      | `n`      | Clear all cursors                           |
+
+**Rename a word everywhere:** `zq*`, then `ciw`, type the new word, `<Esc>`.
+
+---
+
 ## Treesitter (Selection)
 
 | Key    | Mode     | Action                   |
@@ -291,9 +307,10 @@ One session per working directory and git branch, saved on exit. Nothing is rest
 
 ## Line Wrap
 
-| Key         | Mode | Action      |
-| :---------- | :--- | :---------- |
-| `<Space>tw` | `n`  | Toggle wrap |
+| Key         | Mode | Action                                       |
+| :---------- | :--- | :------------------------------------------- |
+| `<Space>tw` | `n`  | Toggle wrap                                  |
+| `<Space>tv` | `n`  | Toggle the current line's wrapped diagnostic |
 
 ---
 
@@ -485,18 +502,24 @@ mini.ai extends `a` (around) and `i` (inside) with smarter text object identifie
 
 **Syntax**: `{operator}{a|i}{id}` — works with `d`, `c`, `y`, `v`, `=`, etc.
 
-| Identifier        | Targets              | Common usage                                   |
-| :---------------- | :------------------- | :--------------------------------------------- |
-| `f`               | Function call        | `daf` delete around fn, `cif` change inside fn |
-| `a`               | Argument             | `dia` delete arg, `via` select arg             |
-| `b`               | Any bracket `()[]{}` | `dib` delete inside, `cab` change around       |
-| `q`               | Any quote `"'`` ` `` | `ciq` change inside, `yaq` yank around         |
-| `t`               | HTML/XML tag         | `dit` delete inside tag                        |
-| `(`, `[`, `{`     | Specific bracket     | `ci(` change inside parens                     |
-| `"`, `'`, `` ` `` | Specific quote       | `ci"` change inside double quotes              |
-| `?`               | Interactive pair     | Prompted — type any pair                       |
+| Identifier        | Targets              | Common usage                                     |
+| :---------------- | :------------------- | :----------------------------------------------- |
+| `f`               | Function definition  | `daf` delete the function, `cif` change its body |
+| `u`               | Function call        | `dau` delete the call, `ciu` change arguments    |
+| `c`               | Class                | `dac` delete class, `vic` select its body        |
+| `o`               | Block, if or loop    | `dao` delete around, `cio` change inside         |
+| `d`               | Run of digits        | `cid` change a number                            |
+| `a`               | Argument             | `dia` delete arg, `via` select arg               |
+| `b`               | Any bracket `()[]{}` | `dib` delete inside, `cab` change around         |
+| `q`               | Any quote `"'`` ` `` | `ciq` change inside, `yaq` yank around           |
+| `t`               | HTML/XML tag         | `dit` delete inside tag                          |
+| `(`, `[`, `{`     | Specific bracket     | `ci(` change inside parens                       |
+| `"`, `'`, `` ` `` | Specific quote       | `ci"` change inside double quotes                |
+| `?`               | Interactive pair     | Prompted — type any pair                         |
 
-**Tip**: Add a count to target outer scopes — `2daf` deletes the 2nd enclosing function.
+**Tip**: Add a count to target outer scopes — `2daf` deletes the 2nd enclosing function definition.
+
+`an`/`in` pick the next object, `aL`/`iL` the previous one. `al` (whole buffer) and `il` (line without indent) are Neovim built-ins.
 
 ---
 

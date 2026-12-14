@@ -35,6 +35,7 @@ This configuration follows standard Vim/Neovim conventions:
 | `<Space>`          | Leader key                        | config/lazy.lua    |
 | `<leader>?`        | Show all keybindings (searchable) | plugins/editor.lua |
 | `<leader><leader>` | Show all leader commands          | plugins/editor.lua |
+| `ZR`               | Restart Neovim, restoring windows | built-in           |
 
 ## File Navigation & Search (Telescope)
 
@@ -126,6 +127,12 @@ Dedicated keybindings that navigate only spell/grammar diagnostics (from `harper
 > `<leader>zi` triggers harper's "Ignore Harper error." code action — saves the suppression to the
 > `ignored_lints` file so that specific diagnostic never reappears (even after restarting Neovim).
 > All three auto-apply without a menu when only one matching action exists at the cursor.
+
+## Diagnostics Display
+
+| Key          | Action                                                   | Source             |
+| ------------ | -------------------------------------------------------- | ------------------ |
+| `<leader>tv` | Toggle the current line's full message, wrapped below it | plugins/editor.lua |
 
 ## Quickfix & Location List (built-in)
 
@@ -271,12 +278,31 @@ Seamless navigation between NeoVim splits and TMux panes.
 | `J` | Move selected lines down | plugins/editor.lua |
 | `K` | Move selected lines up   | plugins/editor.lua |
 
+## Multiple Cursors (built-in, Neovim 0.13)
+
+| Key          | Mode     | Action                                                      | Source             |
+| ------------ | -------- | ----------------------------------------------------------- | ------------------ |
+| `Q`          | `n`      | Add or remove a cursor here (replay a macro with `@@`)      | built-in           |
+| `Q`          | `x`      | Add a cursor on each selected line                          | built-in           |
+| `zq{motion}` | `n`, `x` | Add a cursor at each match, e.g. `zq*` for the word         | built-in           |
+| `q=`         | `n`      | Toggle follow mode (motions move every cursor)              | built-in           |
+| `]C` / `[C`  | `n`      | Next / previous cursor (`]CQ` removes one)                  | built-in           |
+| `gQ`         | `n`      | Restore the last cursors                                    | built-in           |
+| `<Esc>`      | `n`      | Clear all cursors (the built-in `<C-l>` is tmux navigation) | plugins/editor.lua |
+
 ## Treesitter Text Objects
 
 | Key    | Action                   | Source             |
 | ------ | ------------------------ | ------------------ |
 | `<CR>` | Init/Increment selection | plugins/editor.lua |
 | `<BS>` | Node decrement           | plugins/editor.lua |
+
+## Whole Buffer and Line Text Objects (built-in)
+
+| Key  | Action                                     |
+| ---- | ------------------------------------------ |
+| `al` | The whole buffer, e.g. `yal` copies it     |
+| `il` | The current line without indent or padding |
 
 ## Folding (treesitter-based)
 
@@ -323,7 +349,11 @@ mini.ai extends Vim's built-in `a` (around) and `i` (inside) text object prefixe
 
 | Identifier        | Meaning                        | Example                               |
 | ----------------- | ------------------------------ | ------------------------------------- |
-| `f`               | Function call                  | `daf` = delete around function call   |
+| `f`               | Function definition            | `daf` = delete around the function    |
+| `u`               | Function call                  | `dau` = delete around function call   |
+| `c`               | Class                          | `dic` = delete inside class           |
+| `o`               | Block, conditional or loop     | `dao` = delete around the block       |
+| `d`               | Run of digits                  | `cid` = change the number             |
 | `a`               | Argument/parameter             | `dia` = delete inside argument        |
 | `b`               | Any bracket (`()`, `[]`, `{}`) | `dib` = delete inside nearest bracket |
 | `q`               | Any quote (`"`, `'`, `` ` ``)  | `ciq` = change inside nearest quote   |
@@ -334,8 +364,10 @@ mini.ai extends Vim's built-in `a` (around) and `i` (inside) text object prefixe
 | `"`, `'`, `` ` `` | Specific quote type            | `ci"` = change inside double quotes   |
 | `?`               | Interactive (prompted)         | Type any pair to use as text object   |
 
+`an`/`in` pick the next object and `aL`/`iL` the previous one, e.g. `ciLq` changes inside the previous quotes.
+
 > Works with any operator: `d` (delete), `c` (change), `y` (yank), `v` (visual), `=` (format), etc.
-> Also works with counts: `2daf` deletes around the 2nd enclosing function call.
+> Also works with counts: `2daf` deletes around the 2nd enclosing function definition.
 
 ## Flash (Jump/Motion)
 

@@ -48,69 +48,29 @@ return {
         end,
       })
 
-      -- Incremental selection keymaps using built-in treesitter API
-      local function get_node_range(node)
-        local sr, sc, er, ec = node:range()
-        return sr, sc, er, ec
-      end
-
-      local function select_node(node)
-        if not node then
-          return
-        end
-        local sr, sc, er, ec = get_node_range(node)
-        -- The root node of a file that ends in a newline ends at column 0 of
-        -- the line after the last one, which doesn't exist. End the selection
-        -- at the end of the real last line of the node instead.
-        if ec == 0 and er > sr then
-          er = er - 1
-          local last = vim.api.nvim_buf_get_lines(0, er, er + 1, false)[1] or ""
-          ec = #last
-        end
-        vim.api.nvim_buf_set_mark(0, "<", sr + 1, sc, {})
-        vim.api.nvim_buf_set_mark(0, ">", er + 1, math.max(ec - 1, 0), {})
-        vim.cmd("normal! gv")
-      end
-
-      local selection_stack = {}
-
+      -- Incremental selection: <CR> grows the selection to the parent node, <BS>
+      -- shrinks it again.
       -- <CR> is a live key in plenty of special buffers: quickfix and location
       -- lists jump to the entry under the cursor, and nvim-dap-ui's panes bind
       -- it themselves. A global normal-mode mapping shadows all of those, so
-      -- only claim <CR> in ordinary file buffers and feed the key straight
-      -- back (noremap, so this mapping doesn't re-fire) everywhere else.
+      -- only claim <CR> in ordinary file buffers that have a parser and feed the
+      -- key straight back (noremap, so this mapping doesn't re-fire) elsewhere.
       vim.keymap.set("n", "<CR>", function()
-        if vim.bo.buftype ~= "" then
-          vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes("<CR>", true, false, true), "n", false)
+        -- get_parser() returns nil (no error) for plain text or unknown filetypes
+        local ok, parser = pcall(vim.treesitter.get_parser)
+        if vim.bo.buftype ~= "" or not ok or not parser then
+          vim.api.nvim_feedkeys(vim.keycode("<CR>"), "n", false)
           return
         end
-        -- get_node() raises when the buffer has no parser (plain text, an
-        -- unknown filetype); behave like an ordinary <CR> there.
-        local ok, node = pcall(vim.treesitter.get_node)
-        if not ok or not node then
-          vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes("<CR>", true, false, true), "n", false)
-          return
-        end
-        selection_stack = { node }
-        select_node(node)
+        vim.treesitter.select("parent", vim.v.count1)
       end, { desc = "Init treesitter selection" })
 
       vim.keymap.set("x", "<CR>", function()
-        local current = selection_stack[#selection_stack]
-        if current then
-          local parent = current:parent()
-          if parent then
-            table.insert(selection_stack, parent)
-            select_node(parent)
-          end
-        end
+        vim.treesitter.select("parent", vim.v.count1)
       end, { desc = "Increment treesitter selection" })
 
       vim.keymap.set("x", "<BS>", function()
-        if #selection_stack > 1 then
-          table.remove(selection_stack)
-          select_node(selection_stack[#selection_stack])
-        end
+        vim.treesitter.select("child", vim.v.count1)
       end, { desc = "Decrement treesitter selection" })
     end,
   },
@@ -405,6 +365,26 @@ return {
         { "<leader>tu", desc = "Toggle Undotree", icon = "" },
         { "<leader>ta", desc = "Toggle Outline", icon = "" },
         { "<leader>th", desc = "Toggle Harper (buffer)", icon = "" },
+        {
+          "<leader>tv",
+          function()
+            -- The whole message of the current line, wrapped underneath it
+            local on = not vim.diagnostic.config().virtual_lines
+            vim.diagnostic.config({ virtual_lines = on and { current_line = true, overflow = "wrap" } or false })
+          end,
+          desc = "Toggle Wrapped Diagnostics",
+          icon = "",
+        },
+
+        -- The built-in clear key, CTRL-L, belongs to tmux navigation here
+        {
+          "<Esc>",
+          function()
+            local ns = vim.api.nvim_create_namespace("nvim.multicursor")
+            vim.api.nvim_buf_clear_namespace(0, ns, 0, -1)
+          end,
+          desc = "Clear multicursors",
+        },
 
         -- Debug mappings (set in plugins/dap.lua; the Go-only ones in
         -- plugins/dap-go.lua, which is why they only appear in .go buffers)

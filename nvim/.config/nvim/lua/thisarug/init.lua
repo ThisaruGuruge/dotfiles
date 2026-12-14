@@ -20,6 +20,7 @@ opt.incsearch = true
 opt.termguicolors = true
 opt.signcolumn = "yes"
 opt.scrolloff = 20
+opt.scrolloffpad = 1 -- keep scrolloff at the end of the file too
 opt.wrap = false
 opt.linebreak = true -- when wrap is on, break at word boundaries instead of mid-word
 
@@ -60,6 +61,14 @@ vim.api.nvim_create_autocmd({ "BufReadPre", "BufNewFile" }, {
   },
   callback = function(args)
     vim.bo[args.buf].undofile = false
+  end,
+})
+
+-- Flash the text that was just yanked or put
+vim.api.nvim_create_autocmd({ "TextYankPost", "TextPutPost" }, {
+  group = vim.api.nvim_create_augroup("thisarug_hl_op", { clear = true }),
+  callback = function()
+    vim.hl.hl_op()
   end,
 })
 

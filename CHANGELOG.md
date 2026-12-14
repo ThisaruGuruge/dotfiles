@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Neovim 0.13 setup: `<Esc>` clears multicursors, `<leader>tv` toggles the current line's diagnostic wrapped underneath it, yanked and put text flashes, `scrolloffpad` keeps the scroll margin at the end of a file, and the built-in `al`/`il` text objects work
+
 - `/my-review` Claude skill: reviews a pull request and drafts comments in a casual voice, follows up on an earlier review, or self-reviews the local branch, with extra rules for Ballerina library repos. It writes nothing to GitHub without approval. Shared with the enterprise account through a manual link (see the README)
 
 - `init.sh` installs Python 3.14 through pyenv, sets it as the global version and rehashes, so `~/.pyenv/shims` exists and `python`/`pip` resolve. Before, it installed the pyenv formula and stopped, leaving the shims directory missing
@@ -20,6 +22,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `prefix + f` can create projects: `Ctrl-n` (or the **+ New project…** entry) picks a group (an existing folder, or **+ New group…**), then takes a name (creates the folder and runs `git init`) or a git URL / alias such as `myorg:repo` (clones into the group)
 
 ### Changed
+
+- `mini.ai`'s "last" text objects moved from `al`/`il` to `aL`/`iL`, freeing the new built-ins
+
+- nvim-spider is mapped with Lua functions, so `w`/`e`/`b`/`ge` move every multicursor
+
+- `<CR>`/`<BS>` incremental selection uses `vim.treesitter.select()` in place of the hand-written version
 
 - `zsh/.zshrc.d/06-environment.zsh` adds `~/.pyenv/shims` to `PATH` only when that directory exists, and `test-zsh-config` covers both cases
 

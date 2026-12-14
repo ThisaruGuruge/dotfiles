@@ -1,27 +1,40 @@
 return {
   "chrisgrieser/nvim-spider",
+  -- Lua functions, not <cmd>lua strings: multicursor does not replay the latter
+  -- at the extra cursors, so only the main cursor would move.
+  -- Load right after startup: when a keypress is what loads the plugin, that
+  -- first motion moves only the main cursor.
+  event = "VeryLazy",
   keys = {
     {
       "w",
-      "<cmd>lua require('spider').motion('w')<CR>",
+      function()
+        require("spider").motion("w")
+      end,
       mode = { "n", "o", "x" },
       desc = "Spider-w (subword motion)",
     },
     {
       "e",
-      "<cmd>lua require('spider').motion('e')<CR>",
+      function()
+        require("spider").motion("e")
+      end,
       mode = { "n", "o", "x" },
       desc = "Spider-e (subword motion)",
     },
     {
       "b",
-      "<cmd>lua require('spider').motion('b')<CR>",
+      function()
+        require("spider").motion("b")
+      end,
       mode = { "n", "o", "x" },
       desc = "Spider-b (subword motion)",
     },
     {
       "ge",
-      "<cmd>lua require('spider').motion('ge')<CR>",
+      function()
+        require("spider").motion("ge")
+      end,
       mode = { "n", "o", "x" },
       desc = "Spider-ge (subword motion)",
     },

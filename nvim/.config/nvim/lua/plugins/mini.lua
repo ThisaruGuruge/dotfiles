@@ -8,6 +8,8 @@ return {
       local ai = require("mini.ai")
       ai.setup({
         n_lines = 500,
+        -- Leave al (whole buffer) and il (trimmed line) to Neovim's built-ins
+        mappings = { around_last = "aL", inside_last = "iL" },
         custom_textobjects = {
           -- f = function definition (replaces default function call)
           f = ai.gen_spec.treesitter({ a = "@function.outer", i = "@function.inner" }),
